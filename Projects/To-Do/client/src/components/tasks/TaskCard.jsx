@@ -98,7 +98,42 @@ function CardMenu({ task, onMenuAction }) {
   );
 }
 
-export default function TaskCard({ task, onClick, onToggleDone, onMenuAction }) {
+function StatusToggle({ task, onToggleProgress }) {
+  const inProgress = task.status === 'inprogress';
+  const blocked    = task.status === 'blocked';
+  const next = inProgress ? 'Move back to Todo' : blocked ? 'Unblock and start' : 'Start work (In Progress)';
+
+  return (
+    <button
+      onClick={(e) => { e.stopPropagation(); onToggleProgress(task); }}
+      title={next}
+      aria-label={next}
+      className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium border transition-colors ${
+        inProgress
+          ? 'bg-amber-500/15 text-amber-300 border-amber-500/40 hover:bg-amber-500/25'
+          : blocked
+            ? 'bg-red-500/10 text-red-300 border-red-500/30 hover:bg-red-500/20'
+            : 'text-slate-500 border-slate-700 hover:text-indigo-300 hover:border-indigo-500/50'
+      }`}
+    >
+      {inProgress ? (
+        <>
+          <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+          In progress
+        </>
+      ) : blocked ? (
+        'Blocked'
+      ) : (
+        <>
+          <svg className="w-2.5 h-2.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+          Start
+        </>
+      )}
+    </button>
+  );
+}
+
+export default function TaskCard({ task, onClick, onToggleDone, onToggleProgress, onMenuAction }) {
   const isDone = task.status === 'done';
 
   const handleCheck = (e) => {
@@ -149,6 +184,9 @@ export default function TaskCard({ task, onClick, onToggleDone, onMenuAction }) 
               </span>
             )}
             {task.category && <CategoryBadge category={task.category} />}
+            {!isDone && onToggleProgress && (
+              <StatusToggle task={task} onToggleProgress={onToggleProgress} />
+            )}
           </div>
         </div>
 

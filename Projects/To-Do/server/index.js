@@ -6,6 +6,7 @@ import companiesRouter from './routes/companies.js';
 import aiRouter from './routes/ai.js';
 import timeLogsRouter from './routes/time-logs.js';
 import whatsappRouter from './routes/whatsapp.js';
+import workLogsRouter from './routes/work-logs.js';
 import { startScheduler } from './jobs/scheduler.js';
 
 const required = ['SUPABASE_URL', 'SUPABASE_SERVICE_KEY'];
@@ -39,6 +40,7 @@ app.use('/api/companies', companiesRouter);
 app.use('/api/ai',        aiRouter);
 app.use('/api/time-logs', timeLogsRouter);
 app.use('/api/whatsapp',  whatsappRouter);
+app.use('/api/work-logs', workLogsRouter);
 
 app.listen(PORT, () => {
   const groqKey  = process.env.GROQ_API_KEY?.trim();

@@ -30,6 +30,12 @@ export default function QuadrantBoard({ tasks, onTaskClick, onTaskUpdate, onTask
     await onTaskUpdate(task.id, { status: newStatus });
   };
 
+  // todo / blocked → inprogress, inprogress → todo
+  const handleToggleProgress = async (task) => {
+    const newStatus = task.status === 'inprogress' ? 'todo' : 'inprogress';
+    await onTaskUpdate(task.id, { status: newStatus });
+  };
+
   const handleMenuAction = async ({ type, task, value }) => {
     switch (type) {
       case 'assign_today':
@@ -96,6 +102,7 @@ export default function QuadrantBoard({ tasks, onTaskClick, onTaskUpdate, onTask
                       task={task}
                       onClick={onTaskClick}
                       onToggleDone={handleToggleDone}
+                      onToggleProgress={handleToggleProgress}
                       onMenuAction={handleMenuAction}
                     />
                   ))

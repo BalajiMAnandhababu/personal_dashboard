@@ -5,6 +5,7 @@ import TasksPage from './pages/TasksPage.jsx';
 import CompanyPage from './pages/CompanyPage.jsx';
 import PeoplePage from './pages/PeoplePage.jsx';
 import BacklogPage from './pages/BacklogPage.jsx';
+import MatrixPage from './pages/MatrixPage.jsx';
 
 export default function App() {
   return (
@@ -13,7 +14,8 @@ export default function App() {
       <Route element={<Layout />}>
         <Route path="tasks"   element={<TasksPage />} />
         <Route path="backlog" element={<BacklogPage />} />
-        <Route path="people"  element={<PeoplePage />} />
+        <Route path="matrix"  element={<MatrixPage />} />
+        <Route path="people" element={<PeoplePage />} />
         <Route path="company/:id" element={<CompanyPage />} />
       </Route>
     </Routes>

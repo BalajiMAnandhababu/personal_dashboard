@@ -34,6 +34,17 @@ export default function Layout() {
             Backlog
           </NavLink>
           <NavLink
+            to="/matrix"
+            className={({ isActive }) =>
+              `flex items-center gap-2 px-3 py-2 rounded text-sm ${isActive ? 'bg-slate-700 text-white' : 'text-slate-400 hover:text-white hover:bg-slate-800'}`
+            }
+          >
+            <svg className="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h18M3 14h18M10 3v18M14 3v18M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" />
+            </svg>
+            In Progress
+          </NavLink>
+          <NavLink
             to="/people"
             className={({ isActive }) =>
               `flex items-center gap-2 px-3 py-2 rounded text-sm ${isActive ? 'bg-slate-700 text-white' : 'text-slate-400 hover:text-white hover:bg-slate-800'}`

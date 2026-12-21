@@ -47,6 +47,11 @@ export const api = {
   ai: {
     suggest: (title) => request('/api/ai/suggest', { method: 'POST', body: { title } }),
   },
+  workLogs: {
+    matrix: (from, to) => request(`/api/work-logs/matrix?from=${from}&to=${to}`),
+    save: (task_id, work_date, note) => request('/api/work-logs', { method: 'PUT', body: { task_id, work_date, note } }),
+    remove: (task_id, work_date) => request(`/api/work-logs?task_id=${task_id}&work_date=${work_date}`, { method: 'DELETE' }),
+  },
   timeLogs: {
     list: (task_id) => request(`/api/time-logs?task_id=${task_id}`),
     start: (task_id) => request('/api/time-logs', { method: 'POST', body: { task_id } }),
