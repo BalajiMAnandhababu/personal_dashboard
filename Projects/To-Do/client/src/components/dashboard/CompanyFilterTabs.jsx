@@ -3,7 +3,7 @@ export default function CompanyFilterTabs({ companies, selected, onSelect }) {
 
   return (
     <div className="flex items-center gap-1 px-4 py-2 border-b border-slate-800 overflow-x-auto shrink-0">
-      <span className="text-xs font-semibold text-slate-600 uppercase tracking-widest mr-2 shrink-0">
+      <span className="md:hidden text-xs font-semibold text-slate-600 uppercase tracking-widest mr-2 shrink-0">
         Command Dashboard
       </span>
       <div className="flex gap-1 ml-auto">

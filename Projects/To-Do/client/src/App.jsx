@@ -10,8 +10,8 @@ import MatrixPage from './pages/MatrixPage.jsx';
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<Dashboard />} />
       <Route element={<Layout />}>
+        <Route index element={<Dashboard />} />
         <Route path="tasks"   element={<TasksPage />} />
         <Route path="backlog" element={<BacklogPage />} />
         <Route path="matrix"  element={<MatrixPage />} />

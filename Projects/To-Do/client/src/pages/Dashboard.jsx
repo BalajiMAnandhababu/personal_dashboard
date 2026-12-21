@@ -11,7 +11,6 @@ import PeoplePanel from '../components/dashboard/PeoplePanel.jsx';
 import QuadrantBoard from '../components/tasks/QuadrantBoard.jsx';
 import QuickAddBar from '../components/tasks/QuickAddBar.jsx';
 import TaskDetailPanel from '../components/tasks/TaskDetailPanel.jsx';
-import BottomNav from '../components/layout/BottomNav.jsx';
 
 export default function Dashboard() {
   const [selectedCompany, setSelectedCompany] = useState(null);
@@ -46,7 +45,8 @@ export default function Dashboard() {
   }), [filteredTasks, today]);
 
   return (
-    <div className="flex flex-col h-screen bg-slate-950 overflow-hidden pb-14 md:pb-0">
+    // Rendered inside Layout, which provides the sidebar (desktop) and BottomNav (mobile)
+    <div className="flex flex-col h-[calc(100vh-3.5rem)] md:h-screen bg-slate-950 overflow-hidden">
       {/* PWA install banner */}
       {canInstall && (
         <div className="md:hidden flex items-center justify-between px-4 py-2 bg-indigo-900 border-b border-indigo-700 text-sm">
@@ -133,8 +133,6 @@ export default function Dashboard() {
           onUpdate={updateTask}
         />
       )}
-
-      <BottomNav />
     </div>
   );
 }
