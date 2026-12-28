@@ -1,5 +1,10 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api.js';
+import { useCompanies } from '../hooks/useCompanies.js';
+import { usePeople } from '../hooks/usePeople.js';
+import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts.js';
+import TaskDetailPanel from '../components/tasks/TaskDetailPanel.jsx';
 
 // ── Date helpers (local time — avoid toISOString, it shifts the day in IST) ──
 
@@ -85,6 +90,14 @@ export default function MatrixPage() {
   const [error, setError] = useState('');
   const [tip, setTip] = useState(null);      // { x, y, title, date, note }
   const [editing, setEditing] = useState(null); // { task, day }
+
+  // The open task lives in the URL (?task=id), so task names are real, shareable links
+  const [searchParams, setSearchParams] = useSearchParams();
+  const openTaskId = searchParams.get('task');
+  const closeTask = useCallback(() => setSearchParams({}), [setSearchParams]);
+  const { companies } = useCompanies();
+  const { people }    = usePeople();
+  useKeyboardShortcuts({ 'Escape': () => openTaskId && closeTask() });
 
   const days = useMemo(() => monthDays(cursor.year, cursor.month), [cursor]);
   const today = todayStr();
@@ -185,7 +198,10 @@ export default function MatrixPage() {
                     className="sticky left-0 z-10 bg-slate-950 group-hover:bg-slate-900 border-b border-r border-slate-800 px-3 py-2 text-left font-normal text-slate-200 min-w-[180px] max-w-[260px]">
                     <div className="flex items-center gap-2">
                       {task.company && <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: task.company.color }} />}
-                      <span className="truncate" title={task.title}>{task.title}</span>
+                      <Link to={`?task=${task.id}`} title={task.title}
+                        className="truncate text-blue-400 hover:text-blue-300 hover:underline">
+                        {task.title}
+                      </Link>
                     </div>
                   </th>
                   {days.map((d) => {
@@ -223,6 +239,17 @@ export default function MatrixPage() {
             {tip.note || <span className="text-slate-500">No note added</span>}
           </p>
         </div>
+      )}
+
+      {openTaskId && (
+        <TaskDetailPanel
+          key={openTaskId}
+          taskId={openTaskId}
+          companies={companies}
+          people={people}
+          onClose={closeTask}
+          onUpdate={load}
+        />
       )}
 
       {editing && (

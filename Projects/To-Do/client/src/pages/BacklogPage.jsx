@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import { useState, useMemo, useCallback, useRef, useEffect, Fragment } from 'react';
 import { useTasks } from '../hooks/useTasks.js';
 import { useCompanies } from '../hooks/useCompanies.js';
 import { usePeople } from '../hooks/usePeople.js';
@@ -210,6 +210,9 @@ export default function BacklogPage() {
 
   const sorted = useMemo(() => {
     return [...filtered].sort((a, b) => {
+      // Completed tasks always sit at the bottom, whatever the sort column or direction
+      const doneDiff = (a.status === 'done') - (b.status === 'done');
+      if (doneDiff) return doneDiff;
       let av = a[sortKey];
       let bv = b[sortKey];
       if (av == null) av = sortDir === 'asc' ? '\uFFFF' : '';
@@ -259,6 +262,9 @@ export default function BacklogPage() {
     await Promise.all(ids.map(id => deleteTask(id)));
     setSelected(new Set());
   };
+
+  const firstDoneIdx = sorted.findIndex(t => t.status === 'done');
+  const doneCount    = firstDoneIdx === -1 ? 0 : sorted.length - firstDoneIdx;
 
   const hasFilters = !!(filters.company_id || filters.category || filters.status || filters.assigned_to || filters.search);
 
@@ -417,8 +423,15 @@ export default function BacklogPage() {
               {sorted.map((task, idx) => {
                 const isSelected = selected.has(task.id);
                 return (
+                  <Fragment key={task.id}>
+                  {idx === firstDoneIdx && (
+                    <tr className="border-b border-slate-800">
+                      <td colSpan={9} className="px-4 pt-6 pb-2 text-[10px] font-semibold text-slate-500 uppercase tracking-widest">
+                        Completed ({doneCount})
+                      </td>
+                    </tr>
+                  )}
                   <tr
-                    key={task.id}
                     onClick={() => setSelectedTaskId(task.id)}
                     className={`border-b border-slate-800/50 cursor-pointer transition-colors group ${
                       isSelected ? 'bg-blue-500/5' : idx % 2 === 0 ? 'hover:bg-slate-900/60' : 'bg-slate-900/20 hover:bg-slate-900/50'
@@ -499,6 +512,7 @@ export default function BacklogPage() {
                       />
                     </td>
                   </tr>
+                  </Fragment>
                 );
               })}
             </tbody>
