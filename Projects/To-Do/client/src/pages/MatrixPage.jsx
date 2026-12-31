@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, Fragment } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { useCompanies } from '../hooks/useCompanies.js';
@@ -119,6 +119,24 @@ export default function MatrixPage() {
     return m;
   }, [data.logs]);
 
+  // Tasks grouped under their company (A–Z), with unassigned ones last
+  const groups = useMemo(() => {
+    const byId = new Map();
+    for (const task of data.tasks) {
+      const id = task.company?.id ?? 'none';
+      if (!byId.has(id)) {
+        byId.set(id, { id, name: task.company?.name ?? 'No company', color: task.company?.color ?? '#475569', tasks: [] });
+      }
+      byId.get(id).tasks.push(task);
+    }
+    return [...byId.values()].sort((a, b) =>
+      (a.id === 'none') - (b.id === 'none') || a.name.localeCompare(b.name));
+  }, [data.tasks]);
+
+  const [collapsed, setCollapsed] = useState(() => new Set());
+  const toggleGroup = (id) =>
+    setCollapsed((prev) => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n; });
+
   function shift(delta) {
     setCursor(({ year, month }) => {
       const d = new Date(year, month + delta, 1);
@@ -154,7 +172,11 @@ export default function MatrixPage() {
           </p>
         </div>
         <div className="flex-1" />
-        <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1">
+          <button onClick={() => setCollapsed(new Set())}
+            className="px-3 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300 hover:text-white">Expand all</button>
+          <button onClick={() => setCollapsed(new Set(groups.map((g) => g.id)))}
+            className="mr-3 px-3 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300 hover:text-white">Collapse all</button>
           <button onClick={() => shift(-1)} aria-label="Previous month"
             className="px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white text-sm">‹</button>
           <span className="w-36 text-center text-sm text-slate-200">{MONTH_FMT.format(new Date(cursor.year, cursor.month, 1))}</span>
@@ -192,40 +214,59 @@ export default function MatrixPage() {
               </tr>
             </thead>
             <tbody>
-              {data.tasks.map((task) => (
-                <tr key={task.id} className="group">
-                  <th scope="row"
-                    className="sticky left-0 z-10 bg-slate-950 group-hover:bg-slate-900 border-b border-r border-slate-800 px-3 py-2 text-left font-normal text-slate-200 min-w-[180px] max-w-[260px]">
-                    <div className="flex items-center gap-2">
-                      {task.company && <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: task.company.color }} />}
-                      <Link to={`?task=${task.id}`} title={task.title}
-                        className="truncate text-blue-400 hover:text-blue-300 hover:underline">
-                        {task.title}
-                      </Link>
-                    </div>
-                  </th>
-                  {days.map((d) => {
-                    const log = logMap.get(`${task.id}|${d.key}`);
-                    return (
-                      <td key={d.key}
-                        className={`border-b border-slate-800/60 p-0 text-center ${
-                          d.key === today ? 'bg-indigo-950/30' : d.weekend ? 'bg-slate-900/40' : ''
-                        }`}>
-                        <button
-                          onClick={() => { setTip(null); setEditing({ task, day: d }); }}
-                          onMouseEnter={(e) => log && showTip(e, task, d, log)}
-                          onMouseLeave={() => setTip(null)}
-                          onFocus={(e) => log && showTip(e, task, d, log)}
-                          onBlur={() => setTip(null)}
-                          aria-label={`${task.title}, ${d.label}${log ? ': ' + (log.note || 'work done') : ': no entry'}`}
-                          className="w-full min-w-[56px] h-9 text-slate-100 font-medium hover:bg-slate-800 focus:outline-none focus:bg-slate-800">
-                          {log ? 'X' : ''}
+              {groups.map((group) => {
+                const open = !collapsed.has(group.id);
+                return (
+                  <Fragment key={group.id}>
+                    <tr>
+                      <th scope="rowgroup"
+                        className="sticky left-0 z-10 bg-slate-900 border-b border-r border-slate-800 px-3 py-2 text-left min-w-[180px] max-w-[260px]">
+                        <button onClick={() => toggleGroup(group.id)} aria-expanded={open}
+                          className="flex w-full items-center gap-2 text-xs font-semibold text-slate-200 hover:text-white">
+                          <span className="w-3 text-slate-400" aria-hidden="true">{open ? '▾' : '▸'}</span>
+                          <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: group.color }} />
+                          <span className="truncate">{group.name}</span>
+                          <span className="ml-auto text-slate-500 tabular-nums">{group.tasks.length}</span>
                         </button>
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
+                      </th>
+                      <td colSpan={days.length} className="bg-slate-900 border-b border-slate-800" />
+                    </tr>
+                    {open && group.tasks.map((task) => (
+                    <tr key={task.id} className="group">
+                      <th scope="row"
+                        className="sticky left-0 z-10 bg-slate-950 group-hover:bg-slate-900 border-b border-r border-slate-800 pl-9 pr-3 py-2 text-left font-normal text-slate-200 min-w-[180px] max-w-[260px]">
+                        <div className="flex items-center gap-2">
+                          <Link to={`?task=${task.id}`} title={task.title}
+                            className="truncate text-blue-400 hover:text-blue-300 hover:underline">
+                            {task.title}
+                          </Link>
+                        </div>
+                      </th>
+                      {days.map((d) => {
+                        const log = logMap.get(`${task.id}|${d.key}`);
+                        return (
+                          <td key={d.key}
+                            className={`border-b border-slate-800/60 p-0 text-center ${
+                              d.key === today ? 'bg-indigo-950/30' : d.weekend ? 'bg-slate-900/40' : ''
+                            }`}>
+                            <button
+                              onClick={() => { setTip(null); setEditing({ task, day: d }); }}
+                              onMouseEnter={(e) => log && showTip(e, task, d, log)}
+                              onMouseLeave={() => setTip(null)}
+                              onFocus={(e) => log && showTip(e, task, d, log)}
+                              onBlur={() => setTip(null)}
+                              aria-label={`${task.title}, ${d.label}${log ? ': ' + (log.note || 'work done') : ': no entry'}`}
+                              className="w-full min-w-[56px] h-9 text-slate-100 font-medium hover:bg-slate-800 focus:outline-none focus:bg-slate-800">
+                              {log ? 'X' : ''}
+                            </button>
+                          </td>
+                        );
+                      })}
+                    </tr>
+                    ))}
+                  </Fragment>
+                );
+              })}
             </tbody>
           </table>
         </div>
