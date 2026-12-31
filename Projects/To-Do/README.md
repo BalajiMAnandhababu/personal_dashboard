@@ -21,15 +21,15 @@ Personal task management dashboard for 6 companies: Unified Paygate, Thangapanam
 - **Quick add**: bottom sheet with AI suggestion (category, priority, company, estimated hours)
 - **Task detail panel**: full edit form, subtasks, time logs, history
 - **Backlog** (`/backlog`): sortable and filterable table with bulk actions
-- **In Progress matrix** (`/matrix`): see below
+- **Open tasks matrix** (`/matrix`): see below
 - **People** (`/people`): add/edit/deactivate people, assign tasks
 - **WhatsApp**: morning brief, evening summary, due-date reminders, and incoming commands (`done`, `add`, `snooze`, `status`)
 - **Mobile**: bottom nav, PWA install banner
 - **Keyboard shortcuts**: `n` quick add, `/` search (Backlog), `Esc` close panels
 
-### In Progress matrix
+### Open tasks matrix
 
-A grid of every task with status **In Progress** (rows) against the days of a month (columns).
+A grid of every task that is not **Done** (rows) against the days of a month (columns).
 
 - An **X** means work was done on that task on that date.
 - **Hover** an X to see the note describing the work done.
@@ -64,7 +64,7 @@ Data lives in the `task_work_logs` table (one row per task per date), added by m
 Run the migrations in order in your Supabase SQL Editor:
 
 1. `server/db/migrations/001_initial_schema.sql`: tables, indexes, RLS policies, seeds the 6 companies
-2. `server/db/migrations/002_task_work_logs.sql`: daily work log for the In Progress matrix
+2. `server/db/migrations/002_task_work_logs.sql`: daily work log for the Open tasks matrix
 
 ### 2. Environment Variables
 
@@ -119,7 +119,7 @@ All routes except `/health` are under `/api`.
 | GET    | /api/time-logs/summary        | Hours by person (`period`: daily, weekly, monthly) |
 | POST   | /api/time-logs                | Start timer |
 | PATCH  | /api/time-logs/:id/stop       | Stop timer |
-| GET    | /api/work-logs/matrix         | In-progress tasks + work logs for `from`/`to` dates |
+| GET    | /api/work-logs/matrix         | Unfinished tasks + work logs for `from`/`to` dates |
 | PUT    | /api/work-logs                | Create/update a day's entry (`task_id`, `work_date`, `note`) |
 | DELETE | /api/work-logs                | Remove a day's entry (`task_id`, `work_date`) |
 | POST   | /api/whatsapp/incoming        | Whapi webhook for incoming messages |

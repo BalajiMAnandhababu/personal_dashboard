@@ -148,7 +148,7 @@ export default function MatrixPage() {
     <div className="p-4 md:p-6">
       <div className="flex flex-wrap items-center gap-3 mb-4">
         <div>
-          <h2 className="text-lg font-semibold text-slate-100">In-Progress Matrix</h2>
+          <h2 className="text-lg font-semibold text-slate-100">Open Tasks Matrix</h2>
           <p className="text-xs text-slate-500">
             X = work done on that day. Hover for the note, click a cell to add or edit.
           </p>
@@ -171,7 +171,7 @@ export default function MatrixPage() {
         <p className="text-sm text-slate-500">Loading…</p>
       ) : error ? null : data.tasks.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-800 p-10 text-center text-sm text-slate-500">
-          No tasks are In Progress. Set a task's status to In Progress to see it here.
+          No open tasks. Every task that is not Done appears here.
         </div>
       ) : (
         <div className="overflow-auto rounded-xl border border-slate-800 max-h-[calc(100vh-10rem)]">
