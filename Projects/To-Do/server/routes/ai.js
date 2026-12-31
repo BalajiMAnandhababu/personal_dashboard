@@ -12,10 +12,11 @@ router.post('/suggest', async (req, res) => {
   }
 
   try {
-    const suggestion = await suggestTaskFields(title, description ?? '');
+    const { data: companies } = await supabase.from('companies').select('id, name');
+    const names = companies?.length ? companies.map((c) => c.name) : undefined;
+    const suggestion = await suggestTaskFields(title, description ?? '', names);
 
     // Resolve company name → company_id from DB
-    const { data: companies } = await supabase.from('companies').select('id, name');
     const matched = companies?.find(
       (c) => c.name.toLowerCase() === suggestion.company?.toLowerCase()
     );

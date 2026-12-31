@@ -119,6 +119,7 @@ All routes except `/health` are under `/api`.
 | GET    | /api/time-logs/summary        | Hours by person (`period`: daily, weekly, monthly) |
 | POST   | /api/time-logs                | Start timer |
 | PATCH  | /api/time-logs/:id/stop       | Stop timer |
+| POST   | /api/companies                | Add a company (`name`, `color`) |
 | GET    | /api/work-logs/matrix         | Unfinished tasks + work logs for `from`/`to` dates |
 | PUT    | /api/work-logs                | Create/update a day's entry (`task_id`, `work_date`, `note`) |
 | DELETE | /api/work-logs                | Remove a day's entry (`task_id`, `work_date`) |

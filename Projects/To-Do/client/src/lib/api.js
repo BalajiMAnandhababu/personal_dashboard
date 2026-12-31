@@ -43,6 +43,7 @@ export const api = {
   companies: {
     list: () => request('/api/companies'),
     get: (id) => request(`/api/companies/${id}`),
+    create: (body) => request('/api/companies', { method: 'POST', body }),
   },
   ai: {
     suggest: (title) => request('/api/ai/suggest', { method: 'POST', body: { title } }),

@@ -62,8 +62,9 @@ async function handleAdd(text) {
   let fields = { category: 'operations', priority_quadrant: 2, estimated_hours: 1.0 };
 
   try {
-    const suggestion = await suggestTaskFields(title);
     const { data: companies } = await supabase.from('companies').select('id, name');
+    const names = companies?.length ? companies.map(c => c.name) : undefined;
+    const suggestion = await suggestTaskFields(title, '', names);
     const matched = companies?.find(c => c.name.toLowerCase() === suggestion.company?.toLowerCase());
     companyId = matched?.id ?? null;
     // Exclude the string `company` field — tasks table uses `company_id` (UUID)

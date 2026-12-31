@@ -1,8 +1,11 @@
 import { Outlet, NavLink } from 'react-router-dom';
-import { COMPANIES } from '../../lib/constants.js';
+import { useCompanies } from '../../hooks/useCompanies.js';
+import AddCompanyButton from '../companies/AddCompanyButton.jsx';
 import BottomNav from './BottomNav.jsx';
 
 export default function Layout() {
+  const { companies } = useCompanies();
+
   return (
     <div className="flex min-h-screen">
       {/* Sidebar — desktop only */}
@@ -55,10 +58,11 @@ export default function Layout() {
             </svg>
             People
           </NavLink>
-          <div className="pt-4 pb-1 px-3">
+          <div className="pt-4 pb-1 px-3 flex items-center justify-between">
             <span className="text-xs font-medium text-slate-600 uppercase tracking-wider">Companies</span>
+            <AddCompanyButton className="w-5 h-5 rounded text-slate-500 hover:text-white hover:bg-slate-800 leading-none">+</AddCompanyButton>
           </div>
-          {COMPANIES.map((c) => (
+          {companies.map((c) => (
             <div
               key={c.name}
               className="flex items-center gap-2 px-3 py-2 rounded text-sm text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"

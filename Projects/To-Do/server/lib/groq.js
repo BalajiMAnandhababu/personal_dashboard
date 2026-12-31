@@ -5,10 +5,24 @@ function getGroq() {
   return new Groq({ apiKey: process.env.GROQ_API_KEY?.trim() });
 }
 
-export async function suggestTaskFields(title, description = '') {
-  const prompt = `You are a task classifier for a business dashboard managing 6 companies.
+// What each original company does; companies added later are listed by name only
+const COMPANY_HINTS = {
+  'Unified Paygate':  'fintech/payments',
+  'Thangapanam Gold': 'gold procurement',
+  'Iraivi':           'NBFC/lending',
+  'Digitus360':       'digital/IT',
+  'Infinex':          'corporation',
+  'Personal':         'family/health/personal',
+};
 
-Companies: Unified Paygate (fintech/payments), Thangapanam Gold (gold procurement), Iraivi (NBFC/lending), Digitus360 (digital/IT), Infinex (corporation), Personal (family/health/personal)
+export async function suggestTaskFields(title, description = '', companyNames = Object.keys(COMPANY_HINTS)) {
+  const companyList = companyNames
+    .map((n) => (COMPANY_HINTS[n] ? `${n} (${COMPANY_HINTS[n]})` : n))
+    .join(', ');
+
+  const prompt = `You are a task classifier for a business dashboard managing ${companyNames.length} companies.
+
+Companies: ${companyList}
 
 Given the task below, return ONLY a valid JSON object. No explanation, no markdown, no extra text.
 
@@ -17,14 +31,15 @@ Task description: "${description}"
 
 Return this exact JSON structure:
 {
-  "company": "<one of the 6 company names above>",
+  "company": "<one of the company names above>",
   "category": "<one of: strategy, operations, follow-up, development>",
   "priority_quadrant": <1=urgent+important, 2=important not urgent, 3=urgent delegate, 4=low priority>,
   "estimated_hours": <decimal number like 0.5 or 2.0>
 }
 
 Rules:
-- Match company based on keywords (HDFC/MDR/payment/retailer = Unified Paygate, gold/appraisal/melt = Thangapanam Gold, loan/LOS/KYC/NBFC/CIRF = Iraivi, IT/system/tech/code/server = Digitus360, startup/platform/product = Infinex, family/health/personal/daughter/school = Personal)
+- If the task mentions a company by name, use that company
+- Otherwise match company based on keywords (HDFC/MDR/payment/retailer = Unified Paygate, gold/appraisal/melt = Thangapanam Gold, loan/LOS/KYC/NBFC/CIRF = Iraivi, IT/system/tech/code/server = Digitus360, startup/platform/product = Infinex, family/health/personal/daughter/school = Personal)
 - If unclear, default company to Personal
 - category MUST be exactly one of: strategy, operations, follow-up, development — no other values allowed
 - follow-up = contact someone or check status, strategy = planning/decisions, operations = day-to-day execution, development = building/coding/designing

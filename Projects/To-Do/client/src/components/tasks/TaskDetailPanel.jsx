@@ -245,6 +245,12 @@ export default function TaskDetailPanel({ taskId, companies, people, onClose, on
     handleFieldChange('status', next);
   };
 
+  // History stores company ids; show the names instead
+  const historyValue = (field, value) => {
+    if (field !== 'company_id') return value;
+    return companies.find(c => c.id === value)?.name ?? 'No company';
+  };
+
   // ── Subtasks ─────────────────────────────────────────────────────────────
 
   const addSubtask = async (e) => {
@@ -381,6 +387,20 @@ export default function TaskDetailPanel({ taskId, companies, people, onClose, on
               {/* ── SECTION 2: Details grid ──────────────────────────────── */}
               <div className="px-5 py-4 border-b border-slate-800">
                 <div className="grid grid-cols-2 gap-x-4 gap-y-4">
+                  <div className="col-span-2">
+                    <Field label="Company">
+                      <select
+                        aria-label="Company"
+                        value={form.company_id ?? ''}
+                        onChange={e => handleFieldChange('company_id', e.target.value || null)}
+                        className={selectCls}
+                      >
+                        <option value="">— No company —</option>
+                        {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                      </select>
+                    </Field>
+                  </div>
+
                   <Field label="Assigned To">
                     <AssigneeField
                       value={form.assigned_to}
@@ -589,10 +609,10 @@ export default function TaskDetailPanel({ taskId, companies, people, onClose, on
                           <span className="text-slate-600">
                             <span className="text-slate-500 font-medium">{h.changed_by}</span>
                             {' '}changed{' '}
-                            <span className="text-slate-400">{h.field_changed}</span>
-                            {h.old_value ? <> from <span className="line-through text-slate-600">{h.old_value}</span></> : ''}
+                            <span className="text-slate-400">{h.field_changed === 'company_id' ? 'company' : h.field_changed}</span>
+                            {h.old_value ? <> from <span className="line-through text-slate-600">{historyValue(h.field_changed, h.old_value)}</span></> : ''}
                             {' '}→{' '}
-                            <span className="text-slate-300">{h.new_value}</span>
+                            <span className="text-slate-300">{historyValue(h.field_changed, h.new_value)}</span>
                           </span>
                           <span className="text-slate-700 ml-2">· {timeAgo(h.changed_at)}</span>
                         </div>

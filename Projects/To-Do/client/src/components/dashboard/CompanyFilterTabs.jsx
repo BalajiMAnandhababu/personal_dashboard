@@ -1,3 +1,5 @@
+import AddCompanyButton from '../companies/AddCompanyButton.jsx';
+
 export default function CompanyFilterTabs({ companies, selected, onSelect }) {
   const tabs = [{ id: null, name: 'All', color: '#64748b' }, ...companies];
 
@@ -28,6 +30,9 @@ export default function CompanyFilterTabs({ companies, selected, onSelect }) {
             </button>
           );
         })}
+        <AddCompanyButton className="px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap text-slate-500 hover:text-slate-200 hover:bg-slate-800">
+          + Company
+        </AddCompanyButton>
       </div>
     </div>
   );
